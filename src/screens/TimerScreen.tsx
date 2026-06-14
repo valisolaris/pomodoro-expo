@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useLayoutEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { HeaderButton } from '../components/HeaderButton';
-import { buildSequence } from '../models/preset';
+import { usePomodoroTimer } from '../hooks/usePomodoroTimer';
 import type { RootStackScreenProps } from '../navigation/types';
 import { usePresets } from '../presets/PresetsContext';
+import { colors } from '../theme/colors';
 
 function formatTime(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
@@ -16,13 +17,8 @@ function formatTime(totalSeconds: number): string {
 
 export function TimerScreen({ navigation }: RootStackScreenProps<'Timer'>) {
   const { selectedPreset: preset } = usePresets();
-  const sequence = useMemo(() => buildSequence(preset), [preset]);
-
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [remaining, setRemaining] = useState(sequence[0].durationSeconds);
-  const [isRunning, setIsRunning] = useState(false);
-  const [finished, setFinished] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false); // 一度でも開始したか(待機中表示の判定用)
+  const { current, isWork, remaining, isRunning, finished, hasStarted, toggleStartPause, reset } =
+    usePomodoroTimer(preset);
 
   // ヘッダー: タイトルに選択中プリセット名、右上にプリセット一覧への導線
   useLayoutEffect(() => {
@@ -34,61 +30,6 @@ export function TimerScreen({ navigation }: RootStackScreenProps<'Timer'>) {
     });
   }, [navigation, preset.name]);
 
-  // 選択プリセットが変わった/編集された(= preset の参照が変わった)らタイマーを初期化
-  useEffect(() => {
-    setIsRunning(false);
-    setFinished(false);
-    setHasStarted(false);
-    setCurrentIndex(0);
-    setRemaining(sequence[0].durationSeconds);
-  }, [preset, sequence]);
-
-  // 1秒ごとに残り時間を減らす(0で止め、遷移は別 effect が担当)
-  useEffect(() => {
-    if (!isRunning) {
-      return;
-    }
-    const id = setInterval(() => {
-      setRemaining((prev) => Math.max(prev - 1, 0));
-    }, 1000);
-    return () => clearInterval(id);
-  }, [isRunning]);
-
-  // 残りが0になったら次ステップへ自動遷移(無ければ完了)
-  useEffect(() => {
-    if (!isRunning || remaining > 0) {
-      return;
-    }
-    const nextIndex = currentIndex + 1;
-    if (nextIndex < sequence.length) {
-      setCurrentIndex(nextIndex);
-      setRemaining(sequence[nextIndex].durationSeconds);
-    } else {
-      setIsRunning(false);
-      setFinished(true);
-    }
-  }, [remaining, isRunning, currentIndex, sequence]);
-
-  const handleStartPause = () => {
-    if (finished) {
-      return;
-    }
-    if (!isRunning) {
-      setHasStarted(true);
-    }
-    setIsRunning((prev) => !prev);
-  };
-
-  const handleReset = () => {
-    setIsRunning(false);
-    setFinished(false);
-    setHasStarted(false);
-    setCurrentIndex(0);
-    setRemaining(sequence[0].durationSeconds);
-  };
-
-  const current = sequence[currentIndex] ?? sequence[0]; // 念のための防御的フォールバック
-  const isWork = current.type === 'WORK';
   const stepTypeLabel = isWork ? '作業' : '休憩';
   const roundLabel = `${current.round} / ${preset.repeatCount} 周目`;
   const statusText = finished
@@ -112,7 +53,7 @@ export function TimerScreen({ navigation }: RootStackScreenProps<'Timer'>) {
 
       <View style={styles.buttonRow}>
         <Pressable
-          onPress={handleStartPause}
+          onPress={toggleStartPause}
           disabled={finished}
           style={({ pressed }) => [
             styles.button,
@@ -127,7 +68,7 @@ export function TimerScreen({ navigation }: RootStackScreenProps<'Timer'>) {
         </Pressable>
 
         <Pressable
-          onPress={handleReset}
+          onPress={reset}
           style={({ pressed }) => [
             styles.button,
             styles.secondaryButton,
@@ -144,7 +85,7 @@ export function TimerScreen({ navigation }: RootStackScreenProps<'Timer'>) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1f1d2b',
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
@@ -156,24 +97,24 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   workColor: {
-    color: '#ec5f59',
+    color: colors.work,
   },
   breakColor: {
-    color: '#5cc6b0',
+    color: colors.break,
   },
   time: {
-    color: '#ffffff',
+    color: colors.textPrimary,
     fontSize: 88,
     fontWeight: '200',
     fontVariant: ['tabular-nums'],
   },
   round: {
-    color: '#a39fc9',
+    color: colors.textMuted,
     fontSize: 16,
     marginTop: 4,
   },
   status: {
-    color: '#a39fc9',
+    color: colors.textMuted,
     fontSize: 18,
     marginTop: 8,
     marginBottom: 48,
@@ -190,12 +131,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   primaryButton: {
-    backgroundColor: '#ec5f59',
+    backgroundColor: colors.work,
   },
   secondaryButton: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: '#4a4763',
+    borderColor: colors.border,
   },
   buttonDisabled: {
     opacity: 0.4,
@@ -204,11 +145,11 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   buttonText: {
-    color: '#ffffff',
+    color: colors.textPrimary,
     fontSize: 18,
     fontWeight: '600',
   },
   secondaryButtonText: {
-    color: '#c8c5e0',
+    color: colors.secondaryButtonText,
   },
 });
