@@ -110,8 +110,9 @@ export function EditPresetScreen({ navigation, route }: RootStackScreenProps<'Ed
   const [draft, setDraft] = useState<Draft>(() =>
     existing ? presetToDraft(existing) : emptyDraft(),
   );
-  // 新規は生成時に一度だけ id を決め、保存を冪等にする(編集は既存 id を使う)
-  const idRef = useRef(presetId ?? makeId());
+  // 新規は生成時に一度だけ id を決め、保存を冪等にする(編集は既存 id を使う)。
+  // useState の遅延初期化で makeId を毎レンダー呼ばないようにする。
+  const [id] = useState(() => presetId ?? makeId());
 
   const [error, setError] = useState<PresetError | null>(null);
   const [tooMany, setTooMany] = useState(false);
@@ -125,9 +126,12 @@ export function EditPresetScreen({ navigation, route }: RootStackScreenProps<'Ed
     }
   }, [presetId, existing, navigation]);
 
-  // 入力途中の draft を常に最新で参照できるようにする(ヘッダーの保存ボタン用)
+  // 入力途中の draft を常に最新で参照できるようにする(ヘッダーの保存ボタン用)。
+  // レンダー中の代入を避け useLayoutEffect で同期する(描画前に走るので保存時は常に最新)。
   const draftRef = useRef(draft);
-  draftRef.current = draft;
+  useLayoutEffect(() => {
+    draftRef.current = draft;
+  }, [draft]);
 
   // 入力があればエラー表示を解除する(Android 版で error=null にしているのと同じ)
   const clearErrors = () => {
@@ -169,7 +173,7 @@ export function EditPresetScreen({ navigation, route }: RootStackScreenProps<'Ed
     });
 
   const handleSave = useCallback(() => {
-    const preset = draftToPreset(idRef.current, draftRef.current);
+    const preset = draftToPreset(id, draftRef.current);
     const result = save(preset);
     if (result.type === 'Saved') {
       navigation.goBack();
@@ -180,7 +184,7 @@ export function EditPresetScreen({ navigation, route }: RootStackScreenProps<'Ed
       setTooMany(true);
       setError(null);
     }
-  }, [save, navigation]);
+  }, [id, save, navigation]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -196,7 +200,7 @@ export function EditPresetScreen({ navigation, route }: RootStackScreenProps<'Ed
         text: '削除',
         style: 'destructive',
         onPress: () => {
-          remove(idRef.current);
+          remove(id);
           navigation.goBack();
         },
       },

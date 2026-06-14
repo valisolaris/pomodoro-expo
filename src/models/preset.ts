@@ -40,9 +40,17 @@ export function validatePreset(preset: Preset): PresetError | null {
   if (preset.name.trim().length === 0) return 'BLANK_NAME';
   if (preset.steps.length === 0) return 'NO_STEPS';
   if (preset.steps.length > MAX_STEPS) return 'TOO_MANY_STEPS';
-  // 0:00 のステップなど、時間が正でないものは不正
-  if (preset.steps.some((s) => s.durationSeconds <= 0)) return 'NON_POSITIVE_DURATION';
-  if (preset.repeatCount < MIN_REPEAT || preset.repeatCount > MAX_REPEAT) {
+  // 時間が正の整数でないもの(0秒以下・NaN・小数・Infinity)は不正。
+  // D-3 で保存データを読み戻す際の壊れ値もここで弾く。
+  if (preset.steps.some((s) => !Number.isSafeInteger(s.durationSeconds) || s.durationSeconds <= 0)) {
+    return 'NON_POSITIVE_DURATION';
+  }
+  // 繰返しは整数で MIN..MAX(NaN・小数を素通りさせると空 sequence でクラッシュしうる)
+  if (
+    !Number.isSafeInteger(preset.repeatCount) ||
+    preset.repeatCount < MIN_REPEAT ||
+    preset.repeatCount > MAX_REPEAT
+  ) {
     return 'INVALID_REPEAT';
   }
   return null;

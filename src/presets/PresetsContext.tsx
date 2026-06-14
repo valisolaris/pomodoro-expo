@@ -2,7 +2,9 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -46,16 +48,23 @@ export function PresetsProvider({ children }: { children: ReactNode }) {
     [presets],
   );
 
-  const save = useCallback(
-    (preset: Preset): PresetSaveResult => {
-      const error = validatePreset(preset);
-      if (error) return { type: 'Invalid', error };
-      const { list, result } = upsertPreset(presets, preset);
-      if (result.type === 'Saved') setPresets(list);
-      return result;
-    },
-    [presets],
-  );
+  // save が常に最新リストを基準に upsert できるよう presets を ref にも同期する。
+  // (関数更新だけだと同期的な PresetSaveResult を呼び出し側へ返せないため authoritative な ref を使う)
+  const presetsRef = useRef(presets);
+  useEffect(() => {
+    presetsRef.current = presets;
+  }, [presets]);
+
+  const save = useCallback((preset: Preset): PresetSaveResult => {
+    const error = validatePreset(preset);
+    if (error) return { type: 'Invalid', error };
+    const { list, result } = upsertPreset(presetsRef.current, preset);
+    if (result.type === 'Saved') {
+      presetsRef.current = list; // 同一tickの連続保存でも取りこぼさない
+      setPresets(list);
+    }
+    return result;
+  }, []);
 
   const remove = useCallback((id: string) => {
     // 最後の1件は残す。ガードは関数更新の中(=最新リスト基準)で行い stale closure を避ける。
