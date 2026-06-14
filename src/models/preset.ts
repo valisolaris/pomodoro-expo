@@ -120,7 +120,7 @@ export function makeId(): string {
   return `${Date.now().toString(36)}-${idCounter}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-// 初期プリセット(D-3 で端末保存に差し替えるまではメモリ保持の初期値)
+// 既定プリセット(端末に保存が無い/壊れている場合のフォールバック兼 初回シード)
 export const defaultPresets: Preset[] = [
   {
     id: 'pomodoro',

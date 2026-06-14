@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import {
   defaultPresets,
@@ -17,10 +18,11 @@ import {
   type Preset,
   type PresetSaveResult,
 } from '../models/preset';
+import { loadState, saveState } from './storage';
 
 /**
  * プリセット一覧と選択状態を全画面で共有する Context。
- * いまはメモリ保持(アプリ再起動で初期値に戻る)。D-3 でこの内部を AsyncStorage に差し替える。
+ * 端末(AsyncStorage)へ永続化し、再起動後も復元する(壊れ/未保存は defaults へフォールバック)。
  */
 type PresetsContextValue = {
   presets: Preset[];
@@ -40,6 +42,24 @@ const PresetsContext = createContext<PresetsContextValue | null>(null);
 export function PresetsProvider({ children }: { children: ReactNode }) {
   const [presets, setPresets] = useState<Preset[]>(defaultPresets);
   const [selectedId, setSelectedId] = useState<string>(defaultPresets[0].id);
+  // 端末からの読み込み完了フラグ。完了までは保存しない(初期 defaults で上書きしないため)。
+  const [hydrated, setHydrated] = useState(false);
+
+  // マウント時に端末の保存データを読み込む。無効/未保存なら defaults のまま起動する。
+  useEffect(() => {
+    let cancelled = false;
+    loadState().then((stored) => {
+      if (cancelled) return;
+      if (stored) {
+        setPresets(stored.presets);
+        setSelectedId(stored.selectedId);
+      }
+      setHydrated(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const select = useCallback((id: string) => setSelectedId(id), []);
 
@@ -72,10 +92,21 @@ export function PresetsProvider({ children }: { children: ReactNode }) {
     setPresets((cur) => (cur.length <= 1 ? cur : deletePresetPure(cur, id)));
   }, []);
 
-  const value = useMemo<PresetsContextValue>(() => {
-    const selectedPreset =
-      presets.find((p) => p.id === selectedId) ?? presets[0];
-    return {
+  // 選択中プリセット。選択IDが一覧に無ければ先頭へフォールバックする。
+  const selectedPreset = useMemo(
+    () => presets.find((p) => p.id === selectedId) ?? presets[0],
+    [presets, selectedId],
+  );
+
+  // hydrated 後、変化を端末へ保存する(fire-and-forget)。
+  // 保存する選択IDはフォールバック後の値に揃える(表示と保存の不一致を防ぐ)。
+  useEffect(() => {
+    if (!hydrated) return;
+    void saveState(presets, selectedPreset.id);
+  }, [hydrated, presets, selectedPreset]);
+
+  const value = useMemo<PresetsContextValue>(
+    () => ({
       presets,
       selectedId: selectedPreset.id,
       selectedPreset,
@@ -84,11 +115,30 @@ export function PresetsProvider({ children }: { children: ReactNode }) {
       save,
       remove,
       canDelete: presets.length > 1,
-    };
-  }, [presets, selectedId, select, getPreset, save, remove]);
+    }),
+    [presets, selectedPreset, select, getPreset, save, remove],
+  );
+
+  // 読み込み完了までは children を描画しない(defaults のチラつき/保存競合を避ける)。
+  if (!hydrated) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator color="#ec5f59" />
+      </View>
+    );
+  }
 
   return <PresetsContext.Provider value={value}>{children}</PresetsContext.Provider>;
 }
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#1f1d2b',
+  },
+});
 
 export function usePresets(): PresetsContextValue {
   const ctx = useContext(PresetsContext);
