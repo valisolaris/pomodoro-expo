@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# project working files(開発中の一時ファイル。QR/ログは公開しない)
+_*.log
+expo-qr.png

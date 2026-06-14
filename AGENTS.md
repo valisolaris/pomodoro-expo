@@ -1,3 +1,7 @@
-# Expo HAS CHANGED
+# Expo のバージョンに注意
 
-Read the exact versioned docs at https://docs.expo.dev/versions/v56.0.0/ before writing any code.
+このプロジェクトは **Expo SDK 54** に固定している(iPhone の Expo Go が対応する SDK に合わせるため)。
+コードを書く前に、SDK 54 のバージョン別ドキュメントを参照すること:
+https://docs.expo.dev/versions/v54.0.0/
+
+SDK を勝手に上げないこと。詳細は CLAUDE.md を参照。
