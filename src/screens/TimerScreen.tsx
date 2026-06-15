@@ -177,6 +177,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   secondaryButtonText: {
-    color: colors.secondaryButtonText,
+    color: colors.textSubtle,
   },
 });

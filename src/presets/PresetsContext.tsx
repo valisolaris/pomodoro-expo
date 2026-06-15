@@ -18,6 +18,7 @@ import {
   type Preset,
   type PresetSaveResult,
 } from '../models/preset';
+import { colors } from '../theme/colors';
 import { loadState, saveState } from './storage';
 
 /**
@@ -123,7 +124,7 @@ export function PresetsProvider({ children }: { children: ReactNode }) {
   if (!hydrated) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color="#ec5f59" />
+        <ActivityIndicator color={colors.work} />
       </View>
     );
   }
@@ -136,7 +137,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#1f1d2b',
+    backgroundColor: colors.background,
   },
 });
 

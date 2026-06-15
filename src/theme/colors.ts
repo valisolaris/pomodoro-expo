@@ -1,11 +1,22 @@
-// アプリ共通のカラーパレット。画面と(D-4 で追加予定の)プログレスリングで共有する design token。
+// アプリ共通のカラーパレット。全画面・コンポーネントで共有する design token。
 // 個別スタイルへ 16 進数をベタ書きせず、ここを参照して配色の一貫性を保つ。
 export const colors = {
-  background: '#1f1d2b',
-  textPrimary: '#ffffff',
-  textMuted: '#a39fc9',
+  // 面(背景・サーフェス)
+  background: '#1f1d2b', // 画面全体の背景
+  surface: '#2a2838', // 一段明るい面: 入力欄 / 押下時の行 / ヘッダー境界
+  surfaceCard: '#262436', // ステップカードの背景
+
+  // 文字
+  textPrimary: '#ffffff', // 主要テキスト
+  textSubtle: '#c8c5e0', // やや明るめの補助テキスト(副ボタン / 見出し / 単位 / チップ)
+  textMuted: '#a39fc9', // 控えめな補助テキスト(ラベル / 状態 / 要約)
+  placeholder: '#6b678a', // 入力欄のプレースホルダー
+
+  // アクセント / ステップ種別
   work: '#ec5f59', // 作業ステップ(兼アクセント)
   break: '#5cc6b0', // 休憩ステップ
-  border: '#4a4763',
-  secondaryButtonText: '#c8c5e0',
+
+  // 枠線
+  border: '#4a4763', // 枠線・ラジオ・チップ枠
+  inputBorder: '#3a3750', // 入力欄の枠線
 } as const;

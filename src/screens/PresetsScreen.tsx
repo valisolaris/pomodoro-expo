@@ -5,6 +5,7 @@ import { HeaderButton } from '../components/HeaderButton';
 import type { Preset } from '../models/preset';
 import type { RootStackScreenProps } from '../navigation/types';
 import { usePresets } from '../presets/PresetsContext';
+import { colors } from '../theme/colors';
 
 export function PresetsScreen({ navigation }: RootStackScreenProps<'Presets'>) {
   const { presets, selectedId, select } = usePresets();
@@ -82,7 +83,7 @@ function PresetRow({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1f1d2b',
+    backgroundColor: colors.background,
   },
   listContent: {
     paddingVertical: 8,
@@ -96,37 +97,37 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   rowPressed: {
-    backgroundColor: '#2a2838',
+    backgroundColor: colors.surface,
   },
   radio: {
     width: 22,
     height: 22,
     borderRadius: 11,
     borderWidth: 2,
-    borderColor: '#4a4763',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   radioSelected: {
-    borderColor: '#ec5f59',
+    borderColor: colors.work,
   },
   radioDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#ec5f59',
+    backgroundColor: colors.work,
   },
   rowText: {
     flex: 1,
     marginLeft: 16,
   },
   name: {
-    color: '#ffffff',
+    color: colors.textPrimary,
     fontSize: 17,
     fontWeight: '600',
   },
   summary: {
-    color: '#a39fc9',
+    color: colors.textMuted,
     fontSize: 14,
     marginTop: 2,
   },
@@ -138,7 +139,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   editText: {
-    color: '#ec5f59',
+    color: colors.work,
     fontSize: 15,
     fontWeight: '600',
   },

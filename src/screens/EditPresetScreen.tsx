@@ -22,6 +22,7 @@ import {
 } from '../models/preset';
 import type { RootStackScreenProps } from '../navigation/types';
 import { usePresets } from '../presets/PresetsContext';
+import { colors } from '../theme/colors';
 
 // ── 編集用ドラフト(分・秒は入力途中の文字列のまま保持。Android 版 EditPresetViewModel に準拠) ──
 
@@ -220,7 +221,7 @@ export function EditPresetScreen({ navigation, route }: RootStackScreenProps<'Ed
           value={draft.name}
           onChangeText={(v) => update((d) => ({ ...d, name: v }))}
           placeholder="例: 資格の勉強"
-          placeholderTextColor="#6b678a"
+          placeholderTextColor={colors.placeholder}
           style={[styles.input, error === 'BLANK_NAME' && styles.inputError]}
         />
       </Field>
@@ -230,7 +231,7 @@ export function EditPresetScreen({ navigation, route }: RootStackScreenProps<'Ed
           value={draft.taskName}
           onChangeText={(v) => update((d) => ({ ...d, taskName: v }))}
           placeholder="タイマー上部に表示(D-4 で対応)"
-          placeholderTextColor="#6b678a"
+          placeholderTextColor={colors.placeholder}
           style={styles.input}
         />
       </Field>
@@ -411,7 +412,7 @@ function StepAction({
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: '#1f1d2b',
+    backgroundColor: colors.background,
   },
   content: {
     paddingHorizontal: 24,
@@ -423,35 +424,35 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   fieldLabel: {
-    color: '#a39fc9',
+    color: colors.textMuted,
     fontSize: 14,
     fontWeight: '600',
   },
   input: {
-    backgroundColor: '#2a2838',
+    backgroundColor: colors.surface,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#3a3750',
-    color: '#ffffff',
+    borderColor: colors.inputBorder,
+    color: colors.textPrimary,
     fontSize: 16,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
   inputError: {
-    borderColor: '#ec5f59',
+    borderColor: colors.work,
   },
   repeatInput: {
     width: 120,
   },
   sectionHeader: {
-    color: '#c8c5e0',
+    color: colors.textSubtle,
     fontSize: 16,
     fontWeight: '700',
     marginTop: 8,
   },
   stepCard: {
     flexDirection: 'row',
-    backgroundColor: '#262436',
+    backgroundColor: colors.surfaceCard,
     borderRadius: 12,
     padding: 12,
     gap: 8,
@@ -469,19 +470,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#4a4763',
+    borderColor: colors.border,
   },
   chipActive: {
-    backgroundColor: '#ec5f59',
-    borderColor: '#ec5f59',
+    backgroundColor: colors.work,
+    borderColor: colors.work,
   },
   chipText: {
-    color: '#c8c5e0',
+    color: colors.textSubtle,
     fontSize: 14,
     fontWeight: '600',
   },
   chipTextActive: {
-    color: '#ffffff',
+    color: colors.textPrimary,
   },
   durationRow: {
     flexDirection: 'row',
@@ -492,7 +493,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   unit: {
-    color: '#c8c5e0',
+    color: colors.textSubtle,
     fontSize: 15,
     marginHorizontal: 8,
   },
@@ -505,28 +506,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   stepActionText: {
-    color: '#a39fc9',
+    color: colors.textMuted,
     fontSize: 15,
     fontWeight: '600',
   },
   stepActionDanger: {
-    color: '#ec5f59',
+    color: colors.work,
   },
   addButton: {
     borderWidth: 1,
-    borderColor: '#4a4763',
+    borderColor: colors.border,
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
     marginTop: 4,
   },
   addButtonText: {
-    color: '#c8c5e0',
+    color: colors.textSubtle,
     fontSize: 15,
     fontWeight: '600',
   },
   errorText: {
-    color: '#ec5f59',
+    color: colors.work,
     fontSize: 14,
     marginTop: 4,
   },
@@ -536,7 +537,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   deleteButtonText: {
-    color: '#ec5f59',
+    color: colors.work,
     fontSize: 15,
     fontWeight: '600',
   },

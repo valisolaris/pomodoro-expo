@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
+import { colors } from '../theme/colors';
+
 /** ナビゲーションヘッダー右上などに置く文字ボタン。 */
 export function HeaderButton({
   title,
@@ -32,7 +34,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   text: {
-    color: '#ec5f59',
+    color: colors.work,
     fontSize: 16,
     fontWeight: '600',
   },
