@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { HeaderButton } from '../components/HeaderButton';
+import { ProgressRing } from '../components/ProgressRing';
 import { usePomodoroTimer } from '../hooks/usePomodoroTimer';
 import type { RootStackScreenProps } from '../navigation/types';
 import { usePresets } from '../presets/PresetsContext';
@@ -17,8 +18,17 @@ function formatTime(totalSeconds: number): string {
 
 export function TimerScreen({ navigation }: RootStackScreenProps<'Timer'>) {
   const { selectedPreset: preset } = usePresets();
-  const { current, isWork, remaining, isRunning, finished, hasStarted, toggleStartPause, reset } =
-    usePomodoroTimer(preset);
+  const {
+    current,
+    isWork,
+    remaining,
+    progress,
+    isRunning,
+    finished,
+    hasStarted,
+    toggleStartPause,
+    reset,
+  } = usePomodoroTimer(preset);
 
   // ヘッダー: タイトルに選択中プリセット名、右上にプリセット一覧への導線
   useLayoutEffect(() => {
@@ -44,10 +54,12 @@ export function TimerScreen({ navigation }: RootStackScreenProps<'Timer'>) {
 
   return (
     <View style={styles.container}>
-      <Text style={[styles.stepType, isWork ? styles.workColor : styles.breakColor]}>
-        {stepTypeLabel}
-      </Text>
-      <Text style={styles.time}>{formatTime(remaining)}</Text>
+      <ProgressRing progress={progress} color={isWork ? colors.work : colors.break}>
+        <Text style={[styles.stepType, isWork ? styles.workColor : styles.breakColor]}>
+          {stepTypeLabel}
+        </Text>
+        <Text style={styles.time}>{formatTime(remaining)}</Text>
+      </ProgressRing>
       <Text style={styles.round}>{roundLabel}</Text>
       <Text style={styles.status}>{statusText}</Text>
 
@@ -104,14 +116,14 @@ const styles = StyleSheet.create({
   },
   time: {
     color: colors.textPrimary,
-    fontSize: 88,
+    fontSize: 60,
     fontWeight: '200',
     fontVariant: ['tabular-nums'],
   },
   round: {
     color: colors.textMuted,
     fontSize: 16,
-    marginTop: 4,
+    marginTop: 28,
   },
   status: {
     color: colors.textMuted,

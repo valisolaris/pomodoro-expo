@@ -7,6 +7,7 @@ export type PomodoroTimer = {
   current: SequenceItem; // 進行中のステップ(type / durationSeconds / round)
   isWork: boolean;
   remaining: number; // 現ステップの残り秒数
+  progress: number; // 現ステップの残り割合 0..1(リング表示用。完了時は 0)
   isRunning: boolean;
   finished: boolean; // 全ステップ消化済み
   hasStarted: boolean; // 一度でも開始したか(待機中表示の判定用)
@@ -83,11 +84,15 @@ export function usePomodoroTimer(preset: Preset): PomodoroTimer {
 
   const current = sequence[currentIndex] ?? sequence[0]; // 念のための防御的フォールバック
   const isWork = current.type === 'WORK';
+  // 残り割合(リングの満ち欠け)。完了時は空、0秒ステップ等の 0 除算はガード。
+  const progress =
+    finished || current.durationSeconds <= 0 ? 0 : remaining / current.durationSeconds;
 
   return {
     current,
     isWork,
     remaining,
+    progress,
     isRunning,
     finished,
     hasStarted,
