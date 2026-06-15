@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { HeaderButton } from '../components/HeaderButton';
 import { ProgressRing } from '../components/ProgressRing';
 import { usePomodoroTimer } from '../hooks/usePomodoroTimer';
+import { useTimerFeedback } from '../hooks/useTimerFeedback';
 import type { RootStackScreenProps } from '../navigation/types';
 import { usePresets } from '../presets/PresetsContext';
 import { colors } from '../theme/colors';
@@ -18,6 +19,7 @@ function formatTime(totalSeconds: number): string {
 
 export function TimerScreen({ navigation }: RootStackScreenProps<'Timer'>) {
   const { selectedPreset: preset } = usePresets();
+  const feedback = useTimerFeedback();
   const {
     current,
     isWork,
@@ -28,7 +30,7 @@ export function TimerScreen({ navigation }: RootStackScreenProps<'Timer'>) {
     hasStarted,
     toggleStartPause,
     reset,
-  } = usePomodoroTimer(preset);
+  } = usePomodoroTimer(preset, feedback);
 
   // ヘッダー: タイトルに選択中プリセット名、右上にプリセット一覧への導線
   useLayoutEffect(() => {
