@@ -44,7 +44,9 @@ export function ProgressRing({
           strokeWidth={strokeWidth}
           fill="none"
         />
-        {/* 進捗弧。12時起点・時計回りにするため中心まわりに -90° 回転。
+        {/* 進捗弧。12時起点で残り時間が時計回りに減るようにする。
+            SVG の円は3時起点・時計回りに描かれるため、rotate(-90) で起点を12時へ移し、
+            さらに中心の縦軸で水平ミラー(scale(-1 1))して描画向きを反転 → 先端が時計回りに減る。
             残り0(完了/空)では長さ0弧に round cap が点として残るため描画しない。 */}
         {clamped > 0 && (
           <Circle
@@ -57,7 +59,7 @@ export function ProgressRing({
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
-            transform={`rotate(-90 ${center} ${center})`}
+            transform={`translate(${size} 0) scale(-1 1) rotate(-90 ${center} ${center})`}
           />
         )}
       </Svg>
