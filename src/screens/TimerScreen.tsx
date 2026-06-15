@@ -40,6 +40,7 @@ export function TimerScreen({ navigation }: RootStackScreenProps<'Timer'>) {
     });
   }, [navigation, preset.name]);
 
+  const taskName = preset.taskName.trim();
   const stepTypeLabel = isWork ? '作業' : '休憩';
   const roundLabel = `${current.round} / ${preset.repeatCount} 周目`;
   const statusText = finished
@@ -54,6 +55,11 @@ export function TimerScreen({ navigation }: RootStackScreenProps<'Timer'>) {
 
   return (
     <View style={styles.container}>
+      {taskName.length > 0 && (
+        <Text style={styles.taskName} numberOfLines={2}>
+          {taskName}
+        </Text>
+      )}
       <ProgressRing progress={progress} color={isWork ? colors.work : colors.break}>
         <Text style={[styles.stepType, isWork ? styles.workColor : styles.breakColor]}>
           {stepTypeLabel}
@@ -101,6 +107,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
+  },
+  taskName: {
+    color: colors.textPrimary,
+    fontSize: 22,
+    fontWeight: '600',
+    textAlign: 'center',
+    marginBottom: 32,
   },
   stepType: {
     fontSize: 20,
