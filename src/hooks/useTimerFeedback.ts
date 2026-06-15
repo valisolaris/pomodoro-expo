@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 import type { TimerEvents } from './usePomodoroTimer';
 
 // 効果音は gen-sounds.js が生成した WAV(Android 版 TimerSoundPlayer.kt と同一トーン)。
+const countdownSource = require('../../assets/sounds/countdown.wav');
 const workEndSource = require('../../assets/sounds/work_end.wav');
 const breakEndSource = require('../../assets/sounds/break_end.wav');
 const finishedSource = require('../../assets/sounds/finished.wav');
@@ -24,6 +25,7 @@ function playFromStart(player: AudioPlayer) {
  * 返り値の {@link TimerEvents} を usePomodoroTimer に渡して使う。
  */
 export function useTimerFeedback(): TimerEvents {
+  const countdown = useAudioPlayer(countdownSource);
   const workEnd = useAudioPlayer(workEndSource);
   const breakEnd = useAudioPlayer(breakEndSource);
   const finished = useAudioPlayer(finishedSource);
@@ -35,6 +37,10 @@ export function useTimerFeedback(): TimerEvents {
 
   return useMemo<TimerEvents>(
     () => ({
+      // カウントダウンは音のみ(毎秒の触覚/フラッシュは目障りなので付けない。Android 版に準拠)
+      onCountdown: () => {
+        playFromStart(countdown);
+      },
       onWorkEnd: () => {
         playFromStart(workEnd);
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
@@ -48,6 +54,6 @@ export function useTimerFeedback(): TimerEvents {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       },
     }),
-    [workEnd, breakEnd, finished],
+    [countdown, workEnd, breakEnd, finished],
   );
 }

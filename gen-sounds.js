@@ -4,7 +4,7 @@
 //
 //   node gen-sounds.js
 //
-// 生成物: assets/sounds/work_end.wav / break_end.wav / finished.wav
+// 生成物: assets/sounds/countdown.wav / work_end.wav / break_end.wav / finished.wav
 const fs = require('fs');
 const path = require('path');
 
@@ -76,6 +76,8 @@ function pcmToWav(pcm) {
 
 // 音種ごとの PCM(Android 版 render() と同一)。
 const sounds = {
+  // 作業終了5秒前からの毎秒カウントダウン: 短い「ピッ」
+  countdown: tone(880, 120),
   // 作業終了(0)→休憩: 澄んだ高音「ピーン」(余韻あり)
   work_end: tone(1175, 550, true),
   // 休憩終了 = 作業開始: 短い「ピー」
