@@ -52,4 +52,13 @@ Kotlin + Jetpack Compose)を、**無料・Macなし・$99なし**で iPhone 実�
 - 作業中の一時ファイル(`_*.log`、`expo-qr.png`)は `.gitignore` 追加候補。`gen-qr.js` は QR 再生成に使うので残す。
 - このリポジトリは `create-expo-app` が `.git` 初期化済みだが未コミット。実験を残すなら初回コミットを検討。
 
+## Git / コミット時の注意
+- Bash ツールでコミットするとき、PowerShell の here-string 構文(`@"..."@` / `@'...'@`)を使わない。
+  Bash に漏れると余計な `@` がメッセージに混入し、後から amend する羽目になる。
+  `git commit -m "..."`(単純なクォート)、または一時ファイル経由 `git commit -F <file>` を使う。
+
+## コードレビュー(codex)時の注意
+- `codex exec` やバックグラウンドレビューを起動するときは、stdin を `< /dev/null` で
+  リダイレクトする。開いたままだと無言でハングし、再起動が必要になる。
+
 @AGENTS.md
