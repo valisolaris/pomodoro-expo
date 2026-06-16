@@ -230,7 +230,7 @@ export function EditPresetScreen({ navigation, route }: RootStackScreenProps<'Ed
         <TextInput
           value={draft.taskName}
           onChangeText={(v) => update((d) => ({ ...d, taskName: v }))}
-          placeholder="タイマー上部に表示(D-4 で対応)"
+          placeholder="タイマー上部に表示"
           placeholderTextColor={colors.placeholder}
           style={styles.input}
         />
